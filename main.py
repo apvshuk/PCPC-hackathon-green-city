@@ -260,6 +260,105 @@ def collection_menu():
         elif c == "0": break
         else: print("Invalid choice.")
 
+# ---------------------------------------------------------------
+# B. RECYCLING MANAGEMENT
+# ---------------------------------------------------------------
+def record_recyclable_material():
+    rid = input("Collection Record ID to log recycling against: ").strip().upper()
+    rec = find_collection(rid)
+    if not rec:
+        print("No such collection record.")
+        return
+    print(f"Record: {rec['area']} | {rec['waste_type']} | {rec['quantity']} kg | {classify_waste(rec['waste_type'])}")
+    qty = get_float("Quantity recycled (kg): ")
+    if qty > float(rec["quantity"]):
+        print("Cannot recycle more than what was collected.")
+        return
+    rdate = get_date("Recycling Date")
+    entry = {
+        "id": next_id("RC", recycling_logs),
+        "record_id": rec["id"],
+        "area": rec["area"],
+        "waste_type": rec["waste_type"],
+        "quantity_recycled": qty,
+        "date": rdate,
+    }
+    recycling_logs.append(entry)
+    rec["status"] = "Collected"
+    save_recycling()
+    save_collections()
+    print(f"Logged {qty} kg recycled under {entry['id']}.")
+
+
+def classify_waste_menu():
+    wt = get_waste_type("Waste type to classify")
+    print(f"{wt} -> {classify_waste(wt)}")
+
+
+def calculate_recyclable_quantity():
+    recyclable = sum(float(r["quantity"]) for r in collection_records if r["waste_type"] in RECYCLABLE_TYPES)
+    print(f"Total recyclable-type waste collected: {recyclable:.1f} kg")
+
+
+def update_recycling_record():
+    rcid = input("Recycling ID to update: ").strip().upper()
+    entry = next((e for e in recycling_logs if e["id"] == rcid), None)
+    if not entry:
+        print("Recycling record not found.")
+        return
+    print(f"Current: {entry}")
+    qty = input(f"New quantity recycled (kg) [{entry['quantity_recycled']}]: ").strip()
+    if qty:
+        try:
+            new_qty = float(qty)
+            if new_qty < 0:
+                raise ValueError
+            entry["quantity_recycled"] = new_qty
+        except ValueError:
+            print("Ignored — invalid value.")
+    save_recycling()
+    print("Recycling record updated.")
+
+
+def identify_max_waste_area():
+    totals = defaultdict(float)
+    for r in collection_records:
+        totals[r["area"]] += float(r["quantity"])
+    if not totals:
+        print("No data yet.")
+        return
+    area, qty = max(totals.items(), key=lambda kv: kv[1])
+    print(f"Highest waste-generating area: {area} ({qty:.1f} kg)")
+
+
+def calculate_recycling_percentage():
+    recyclable_collected = sum(float(r["quantity"]) for r in collection_records if r["waste_type"] in RECYCLABLE_TYPES)
+    total_recycled = sum(e["quantity_recycled"] for e in recycling_logs)
+    pct = (total_recycled / recyclable_collected * 100) if recyclable_collected else 0.0
+    rail_gauge("Recycling rate (of recyclables)", pct)
+
+
+def recycling_menu():
+    while True:
+        print("""
+--- B. RECYCLING MANAGEMENT ---
+1. Record recyclable material (log a recycling event)
+2. Classify a waste type
+3. Calculate recyclable waste quantity
+4. Update a recycling record
+5. Identify area generating maximum waste
+6. Calculate recycling percentage
+0. Back""")
+        c = input("Choice: ").strip()
+        if c == "1": record_recyclable_material()
+        elif c == "2": classify_waste_menu()
+        elif c == "3": calculate_recyclable_quantity()
+        elif c == "4": update_recycling_record()
+        elif c == "5": identify_max_waste_area()
+        elif c == "6": calculate_recycling_percentage()
+        elif c == "0": break
+        else: print("Invalid choice.")
+
 if __name__ == "__main__":
     banner()
     load_data()
