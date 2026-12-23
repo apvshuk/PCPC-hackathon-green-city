@@ -446,7 +446,7 @@ def generate_environmental_performance_report():
         f"Most common waste category   : {top_type}",
         f"Pending collections          : {pending}",
         "-" * 50,
-        "Roam and learn. — A.K.S.",
+        "Roam and learn. - Team Mach 4",
     ]
     with open(REPORT_FILE, "w") as f:
         f.write("\n".join(lines))
