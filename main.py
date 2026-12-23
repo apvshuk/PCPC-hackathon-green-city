@@ -8,7 +8,7 @@ Team members:
   - Annvith Korti
   - Apoorva Kumar Shukla
 PES University
-TEAM - MACH 4 (Fly at 4 times the speed of sound - hahahahahahahaha we are the best)
+TEAM - MACH 4 (We "Fly" at 4 times the speed of sound - hahahahahahahaha we are the best)
 ================================================================
 """
 
