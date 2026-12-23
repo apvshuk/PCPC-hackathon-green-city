@@ -451,6 +451,87 @@ def analytics_menu():
         elif c == "0": break
         else: print("Invalid choice.")
 
+# ---------------------------------------------------------------
+# D. REPORTS AND DATA MANAGEMENT
+# ---------------------------------------------------------------
+def generate_area_wise_report():
+    if not collection_records:
+        print("No data yet.")
+        return
+    areas = sorted({r["area"] for r in collection_records})
+    print("\n=== AREA-WISE WASTE REPORT ===")
+    for area in areas:
+        recs = [r for r in collection_records if r["area"] == area]
+        total = sum(float(r["quantity"]) for r in recs)
+        recyclable = sum(float(r["quantity"]) for r in recs if r["waste_type"] in RECYCLABLE_TYPES)
+        recycled = sum(e["quantity_recycled"] for e in recycling_logs if e["area"] == area)
+        pending = sum(1 for r in recs if r["status"] == "Pending")
+        pct = (recycled / recyclable * 100) if recyclable else 0.0
+        print(f"\n{area}")
+        print(f"  Records logged      : {len(recs)}")
+        print(f"  Total waste         : {total:.1f} kg")
+        print(f"  Pending collections : {pending}")
+        rail_gauge("  Recycling rate", pct)
+
+
+def generate_environmental_performance_report():
+    if not collection_records:
+        print("No data yet.")
+        return
+    total_collected = sum(float(r["quantity"]) for r in collection_records)
+    recyclable_total = sum(float(r["quantity"]) for r in collection_records if r["waste_type"] in RECYCLABLE_TYPES)
+    total_recycled = sum(e["quantity_recycled"] for e in recycling_logs)
+    pct = (total_recycled / recyclable_total * 100) if recyclable_total else 0.0
+
+    totals_by_area = defaultdict(float)
+    totals_by_type = defaultdict(float)
+    for r in collection_records:
+        totals_by_area[r["area"]] += float(r["quantity"])
+        totals_by_type[r["waste_type"]] += float(r["quantity"])
+    top_area = max(totals_by_area.items(), key=lambda kv: kv[1])[0] if totals_by_area else "N/A"
+    top_type = max(totals_by_type.items(), key=lambda kv: kv[1])[0] if totals_by_type else "N/A"
+    pending = sum(1 for r in collection_records if r["status"] == "Pending")
+
+    lines = [
+        "GREENCITY — ENVIRONMENTAL PERFORMANCE REPORT",
+        f"Generated: {datetime.now().isoformat(timespec='seconds')}",
+        "-" * 50,
+        f"Total records logged         : {len(collection_records)}",
+        f"Total waste collected        : {total_collected:.1f} kg",
+        f"Total recyclable-type waste  : {recyclable_total:.1f} kg",
+        f"Total waste recycled         : {total_recycled:.1f} kg",
+        f"Recycling rate (of recycles) : {pct:.1f}%",
+        f"Highest waste-generating area: {top_area}",
+        f"Most common waste category   : {top_type}",
+        f"Pending collections          : {pending}",
+        "-" * 50,
+        "Roam and learn. — A.K.S.",
+    ]
+    with open(REPORT_FILE, "w") as f:
+        f.write("\n".join(lines))
+    print("\n" + "\n".join(lines))
+    print(f"\nReport written to {REPORT_FILE}")
+
+
+def reports_menu():
+    while True:
+        print("""
+--- D. REPORTS & DATA MANAGEMENT ---
+1. Save collection records (CSV)
+2. Save recycling transactions (JSON)
+3. Reload saved records
+4. Generate area-wise waste report
+5. Generate environmental performance report
+0. Back""")
+        c = input("Choice: ").strip()
+        if c == "1": save_collections()
+        elif c == "2": save_recycling()
+        elif c == "3": load_data()
+        elif c == "4": generate_area_wise_report()
+        elif c == "5": generate_environmental_performance_report()
+        elif c == "0": break
+        else: print("Invalid choice.")
+
 if __name__ == "__main__":
     banner()
     load_data()
