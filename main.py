@@ -359,6 +359,98 @@ def recycling_menu():
         elif c == "0": break
         else: print("Invalid choice.")
 
+# ---------------------------------------------------------------
+# C. ENVIRONMENTAL ANALYTICS
+# ---------------------------------------------------------------
+def top_3_waste_areas():
+    totals = defaultdict(float)
+    for r in collection_records:
+        totals[r["area"]] += float(r["quantity"])
+    ranked = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)[:3]
+    if not ranked:
+        print("No data yet.")
+        return
+    print("Top 3 waste-generating areas:")
+    for i, (area, qty) in enumerate(ranked, 1):
+        print(f"  {i}. {area:<20} {qty:.1f} kg")
+
+
+def total_waste_collected():
+    total = sum(float(r["quantity"]) for r in collection_records)
+    print(f"Total waste collected (all areas, all time): {total:.1f} kg")
+
+
+def most_common_waste_category():
+    totals = defaultdict(float)
+    for r in collection_records:
+        totals[r["waste_type"]] += float(r["quantity"])
+    if not totals:
+        print("No data yet.")
+        return
+    cat, qty = max(totals.items(), key=lambda kv: kv[1])
+    print(f"Most common waste category (by volume): {cat} ({qty:.1f} kg)")
+
+
+def average_waste_per_area():
+    areas = {r["area"] for r in collection_records}
+    if not areas:
+        print("No data yet.")
+        return
+    total = sum(float(r["quantity"]) for r in collection_records)
+    print(f"Average waste per area: {total/len(areas):.1f} kg across {len(areas)} area(s)")
+
+
+def recyclable_vs_nonrecyclable():
+    recyclable = sum(float(r["quantity"]) for r in collection_records if r["waste_type"] in RECYCLABLE_TYPES)
+    nonrecyclable = sum(float(r["quantity"]) for r in collection_records if r["waste_type"] not in RECYCLABLE_TYPES)
+    total = recyclable + nonrecyclable
+    print("Waste composition:")
+    rail_gauge("Recyclable", (recyclable / total * 100) if total else 0)
+    rail_gauge("Organic / Non-Recyclable", (nonrecyclable / total * 100) if total else 0)
+
+
+def areas_with_low_recycling():
+    recyclable_by_area = defaultdict(float)
+    recycled_by_area = defaultdict(float)
+    for r in collection_records:
+        if r["waste_type"] in RECYCLABLE_TYPES:
+            recyclable_by_area[r["area"]] += float(r["quantity"])
+    for e in recycling_logs:
+        recycled_by_area[e["area"]] += e["quantity_recycled"]
+    flagged = []
+    for area, recyclable in recyclable_by_area.items():
+        pct = (recycled_by_area.get(area, 0.0) / recyclable * 100) if recyclable else 0.0
+        if pct < LOW_RECYCLING_THRESHOLD:
+            flagged.append((area, pct))
+    if not flagged:
+        print(f"No areas below the {LOW_RECYCLING_THRESHOLD}% recycling threshold.")
+        return
+    print(f"Areas below {LOW_RECYCLING_THRESHOLD}% recycling rate:")
+    for area, pct in sorted(flagged, key=lambda kv: kv[1]):
+        rail_gauge(area, pct)
+
+
+def analytics_menu():
+    while True:
+        print("""
+--- C. ENVIRONMENTAL ANALYTICS ---
+1. Top 3 waste-generating areas
+2. Total waste collected
+3. Most common waste category
+4. Average waste generated per area
+5. Recyclable vs non-recyclable waste
+6. Areas with low recycling rates
+0. Back""")
+        c = input("Choice: ").strip()
+        if c == "1": top_3_waste_areas()
+        elif c == "2": total_waste_collected()
+        elif c == "3": most_common_waste_category()
+        elif c == "4": average_waste_per_area()
+        elif c == "5": recyclable_vs_nonrecyclable()
+        elif c == "6": areas_with_low_recycling()
+        elif c == "0": break
+        else: print("Invalid choice.")
+
 if __name__ == "__main__":
     banner()
     load_data()
