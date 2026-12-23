@@ -106,3 +106,34 @@ def find_collection(record_id):
 if __name__ == "__main__":
     banner()
     print("Core utilities ready. Features coming next.")
+
+# ---------------------------------------------------------------
+# PERSISTENCE (D1, D2, D3)
+# ---------------------------------------------------------------
+def load_data():
+    collection_records.clear()
+    recycling_logs.clear()
+    if os.path.exists(COLLECTION_FILE):
+        with open(COLLECTION_FILE, newline="") as f:
+            for row in csv.DictReader(f):
+                row["quantity"] = float(row["quantity"])
+                collection_records.append(row)
+    if os.path.exists(RECYCLING_FILE):
+        with open(RECYCLING_FILE) as f:
+            recycling_logs.extend(json.load(f))
+    print(f"Loaded {len(collection_records)} collection record(s), "
+          f"{len(recycling_logs)} recycling log(s).")
+
+
+def save_collections():
+    with open(COLLECTION_FILE, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=["id", "area", "waste_type", "quantity", "date", "status"])
+        writer.writeheader()
+        writer.writerows(collection_records)
+    print(f"Saved {len(collection_records)} collection record(s) -> {COLLECTION_FILE}")
+
+
+def save_recycling():
+    with open(RECYCLING_FILE, "w") as f:
+        json.dump(recycling_logs, f, indent=2)
+    print(f"Saved {len(recycling_logs)} recycling log(s) -> {RECYCLING_FILE}")
