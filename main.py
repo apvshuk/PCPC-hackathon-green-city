@@ -137,3 +137,125 @@ def save_recycling():
     with open(RECYCLING_FILE, "w") as f:
         json.dump(recycling_logs, f, indent=2)
     print(f"Saved {len(recycling_logs)} recycling log(s) -> {RECYCLING_FILE}")
+
+# ---------------------------------------------------------------
+# A. WASTE COLLECTION MANAGEMENT
+# ---------------------------------------------------------------
+def add_collection_record():
+    print("\n-- Add Collection Record --")
+    area = get_text("Area Name: ").title()
+    waste_type = get_waste_type()
+    qty = get_float("Quantity (kg): ")
+    coll_date = get_date("Collection Date")
+    rec = {
+        "id": next_id("WR", collection_records),
+        "area": area,
+        "waste_type": waste_type,
+        "quantity": qty,
+        "date": coll_date,
+        "status": "Pending",
+    }
+    collection_records.append(rec)
+    save_collections()
+    print(f"Added record {rec['id']} for {area} — status: Pending.")
+
+
+def display_all_records():
+    if not collection_records:
+        print("No collection records yet.")
+        return
+    print(f"\n{'ID':<8}{'Area':<20}{'Type':<10}{'Qty(kg)':>10}  {'Date':<12}{'Status'}")
+    print("-" * 72)
+    for r in collection_records:
+        print(f"{r['id']:<8}{r['area']:<20}{r['waste_type']:<10}"
+              f"{float(r['quantity']):>10.1f}  {r['date']:<12}{r['status']}")
+
+
+def search_records():
+    key = input("Search by Record ID or Area: ").strip().lower()
+    results = [r for r in collection_records if key == r["id"].lower() or key in r["area"].lower()]
+    if not results:
+        print("No matching records.")
+        return
+    for r in results:
+        print(f"{r['id']} | {r['area']} | {r['waste_type']} | {r['quantity']} kg | {r['date']} | {r['status']}")
+
+
+def update_collection_record():
+    rid = input("Record ID to update: ").strip().upper()
+    rec = find_collection(rid)
+    if not rec:
+        print("Record not found.")
+        return
+    print("Leave a field blank to keep its current value.")
+    area = input(f"Area [{rec['area']}]: ").strip()
+    if area:
+        rec["area"] = area.title()
+    wt = input(f"Waste Type [{rec['waste_type']}] ({'/'.join(WASTE_TYPES)}): ").strip().title()
+    if wt:
+        if wt in WASTE_TYPES:
+            rec["waste_type"] = wt
+        else:
+            print("Ignored — not a valid waste type.")
+    qty = input(f"Quantity (kg) [{rec['quantity']}]: ").strip()
+    if qty:
+        try:
+            new_qty = float(qty)
+            if new_qty <= 0:
+                raise ValueError
+            rec["quantity"] = new_qty
+        except ValueError:
+            print("Ignored — invalid quantity.")
+    dt = input(f"Collection Date [{rec['date']}] (YYYY-MM-DD): ").strip()
+    if dt:
+        try:
+            datetime.strptime(dt, "%Y-%m-%d")
+            rec["date"] = dt
+        except ValueError:
+            print("Ignored — invalid date format.")
+    status = input(f"Status [{rec['status']}] (Pending/Collected): ").strip().title()
+    if status in ("Pending", "Collected"):
+        rec["status"] = status
+    save_collections()
+    print("Record updated.")
+
+
+def identify_pending_areas():
+    pending = sorted({r["area"] for r in collection_records if r["status"] == "Pending"})
+    if not pending:
+        print("No pending collections. All clear.")
+        return
+    print("Areas with pending waste collection:")
+    for a in pending:
+        print(" -", a)
+
+
+def display_waste_type_wise():
+    totals = defaultdict(float)
+    for r in collection_records:
+        totals[r["waste_type"]] += float(r["quantity"])
+    print("\nWaste-type-wise collection:")
+    for t in WASTE_TYPES:
+        print(f"  {t:<10}: {totals.get(t, 0.0):>10.1f} kg  ({classify_waste(t)})")
+
+
+def collection_menu():
+    while True:
+        print("""
+--- A. WASTE COLLECTION MANAGEMENT ---
+1. Add collection record
+2. Display all records
+3. Search records (ID / Area)
+4. Update a record
+5. Identify areas with pending collection
+6. Waste-type-wise collection summary
+0. Back""")
+        c = input("Choice: ").strip()
+        if c == "1": add_collection_record()
+        elif c == "2": display_all_records()
+        elif c == "3": search_records()
+        elif c == "4": update_collection_record()
+        elif c == "5": identify_pending_areas()
+        elif c == "6": display_waste_type_wise()
+        elif c == "0": break
+        else: print("Invalid choice.")
