@@ -259,3 +259,8 @@ def collection_menu():
         elif c == "6": display_waste_type_wise()
         elif c == "0": break
         else: print("Invalid choice.")
+
+if __name__ == "__main__":
+    banner()
+    load_data()
+    collection_menu()
