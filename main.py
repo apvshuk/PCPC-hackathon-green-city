@@ -1,9 +1,14 @@
 """
-==========================================================
- GREENCITY — Waste Management & Recycling Monitoring System
- UE26CS151A - Hackathon Level 3, Problem Statement 7
- Apoorva Kumar Shukla | PES University, CSE(AIML)
-==========================================================
+================================================================
+GREENCITY - Waste Management & Recycling Monitoring System
+UE26CS151A - Hackathon Level 3, Problem Statement 7
+Team members:
+  - Anup Shekhar
+  - Anjan Pawar
+  - Annvith Korti
+  - Apoorva Kumar Shukla
+PES University, CSE(AIML)
+================================================================
 """
 
 import csv
@@ -21,10 +26,10 @@ REPORT_FILE = "greencity_environmental_report.txt"
 
 WASTE_TYPES = ["Plastic", "Paper", "Metal", "Glass", "Organic"]
 RECYCLABLE_TYPES = {"Plastic", "Paper", "Metal", "Glass"}
-LOW_RECYCLING_THRESHOLD = 40.0
+LOW_RECYCLING_THRESHOLD = 40.0   # % below which an area gets flagged
 
-collection_records = []
-recycling_logs = []
+collection_records = []   # {id, area, waste_type, quantity, date, status}
+recycling_logs = []       # {id, record_id, area, waste_type, quantity_recycled, date}
 
 
 # ---------------------------------------------------------------
@@ -38,6 +43,7 @@ def banner():
 
 
 def rail_gauge(label, pct, width=24):
+    """Render a percentage as a maglev-guideway style gauge."""
     pct = max(0.0, min(100.0, pct))
     filled = int(width * pct / 100)
     bar = "█" * filled + "░" * (width - filled)
@@ -103,10 +109,6 @@ def find_collection(record_id):
     return None
 
 
-if __name__ == "__main__":
-    banner()
-    print("Core utilities ready. Features coming next.")
-
 # ---------------------------------------------------------------
 # PERSISTENCE (D1, D2, D3)
 # ---------------------------------------------------------------
@@ -137,6 +139,7 @@ def save_recycling():
     with open(RECYCLING_FILE, "w") as f:
         json.dump(recycling_logs, f, indent=2)
     print(f"Saved {len(recycling_logs)} recycling log(s) -> {RECYCLING_FILE}")
+
 
 # ---------------------------------------------------------------
 # A. WASTE COLLECTION MANAGEMENT
@@ -239,27 +242,6 @@ def display_waste_type_wise():
         print(f"  {t:<10}: {totals.get(t, 0.0):>10.1f} kg  ({classify_waste(t)})")
 
 
-def collection_menu():
-    while True:
-        print("""
---- A. WASTE COLLECTION MANAGEMENT ---
-1. Add collection record
-2. Display all records
-3. Search records (ID / Area)
-4. Update a record
-5. Identify areas with pending collection
-6. Waste-type-wise collection summary
-0. Back""")
-        c = input("Choice: ").strip()
-        if c == "1": add_collection_record()
-        elif c == "2": display_all_records()
-        elif c == "3": search_records()
-        elif c == "4": update_collection_record()
-        elif c == "5": identify_pending_areas()
-        elif c == "6": display_waste_type_wise()
-        elif c == "0": break
-        else: print("Invalid choice.")
-
 # ---------------------------------------------------------------
 # B. RECYCLING MANAGEMENT
 # ---------------------------------------------------------------
@@ -338,27 +320,6 @@ def calculate_recycling_percentage():
     rail_gauge("Recycling rate (of recyclables)", pct)
 
 
-def recycling_menu():
-    while True:
-        print("""
---- B. RECYCLING MANAGEMENT ---
-1. Record recyclable material (log a recycling event)
-2. Classify a waste type
-3. Calculate recyclable waste quantity
-4. Update a recycling record
-5. Identify area generating maximum waste
-6. Calculate recycling percentage
-0. Back""")
-        c = input("Choice: ").strip()
-        if c == "1": record_recyclable_material()
-        elif c == "2": classify_waste_menu()
-        elif c == "3": calculate_recyclable_quantity()
-        elif c == "4": update_recycling_record()
-        elif c == "5": identify_max_waste_area()
-        elif c == "6": calculate_recycling_percentage()
-        elif c == "0": break
-        else: print("Invalid choice.")
-
 # ---------------------------------------------------------------
 # C. ENVIRONMENTAL ANALYTICS
 # ---------------------------------------------------------------
@@ -430,27 +391,6 @@ def areas_with_low_recycling():
         rail_gauge(area, pct)
 
 
-def analytics_menu():
-    while True:
-        print("""
---- C. ENVIRONMENTAL ANALYTICS ---
-1. Top 3 waste-generating areas
-2. Total waste collected
-3. Most common waste category
-4. Average waste generated per area
-5. Recyclable vs non-recyclable waste
-6. Areas with low recycling rates
-0. Back""")
-        c = input("Choice: ").strip()
-        if c == "1": top_3_waste_areas()
-        elif c == "2": total_waste_collected()
-        elif c == "3": most_common_waste_category()
-        elif c == "4": average_waste_per_area()
-        elif c == "5": recyclable_vs_nonrecyclable()
-        elif c == "6": areas_with_low_recycling()
-        elif c == "0": break
-        else: print("Invalid choice.")
-
 # ---------------------------------------------------------------
 # D. REPORTS AND DATA MANAGEMENT
 # ---------------------------------------------------------------
@@ -513,6 +453,75 @@ def generate_environmental_performance_report():
     print(f"\nReport written to {REPORT_FILE}")
 
 
+# ---------------------------------------------------------------
+# MENUS
+# ---------------------------------------------------------------
+def collection_menu():
+    while True:
+        print("""
+--- A. WASTE COLLECTION MANAGEMENT ---
+1. Add collection record
+2. Display all records
+3. Search records (ID / Area)
+4. Update a record
+5. Identify areas with pending collection
+6. Waste-type-wise collection summary
+0. Back""")
+        c = input("Choice: ").strip()
+        if c == "1": add_collection_record()
+        elif c == "2": display_all_records()
+        elif c == "3": search_records()
+        elif c == "4": update_collection_record()
+        elif c == "5": identify_pending_areas()
+        elif c == "6": display_waste_type_wise()
+        elif c == "0": break
+        else: print("Invalid choice.")
+
+
+def recycling_menu():
+    while True:
+        print("""
+--- B. RECYCLING MANAGEMENT ---
+1. Record recyclable material (log a recycling event)
+2. Classify a waste type
+3. Calculate recyclable waste quantity
+4. Update a recycling record
+5. Identify area generating maximum waste
+6. Calculate recycling percentage
+0. Back""")
+        c = input("Choice: ").strip()
+        if c == "1": record_recyclable_material()
+        elif c == "2": classify_waste_menu()
+        elif c == "3": calculate_recyclable_quantity()
+        elif c == "4": update_recycling_record()
+        elif c == "5": identify_max_waste_area()
+        elif c == "6": calculate_recycling_percentage()
+        elif c == "0": break
+        else: print("Invalid choice.")
+
+
+def analytics_menu():
+    while True:
+        print("""
+--- C. ENVIRONMENTAL ANALYTICS ---
+1. Top 3 waste-generating areas
+2. Total waste collected
+3. Most common waste category
+4. Average waste generated per area
+5. Recyclable vs non-recyclable waste
+6. Areas with low recycling rates
+0. Back""")
+        c = input("Choice: ").strip()
+        if c == "1": top_3_waste_areas()
+        elif c == "2": total_waste_collected()
+        elif c == "3": most_common_waste_category()
+        elif c == "4": average_waste_per_area()
+        elif c == "5": recyclable_vs_nonrecyclable()
+        elif c == "6": areas_with_low_recycling()
+        elif c == "0": break
+        else: print("Invalid choice.")
+
+
 def reports_menu():
     while True:
         print("""
@@ -531,6 +540,7 @@ def reports_menu():
         elif c == "5": generate_environmental_performance_report()
         elif c == "0": break
         else: print("Invalid choice.")
+
 
 def main():
     banner()
