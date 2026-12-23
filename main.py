@@ -7,7 +7,8 @@ Team members:
   - Anjan Pawar
   - Annvith Korti
   - Apoorva Kumar Shukla
-PES University, CSE(AIML)
+PES University
+TEAM - MACH 4 (Fly at 4 times the speed of sound - hahahahahahahaha we are the best)
 ================================================================
 """
 
