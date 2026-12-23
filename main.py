@@ -532,7 +532,31 @@ def reports_menu():
         elif c == "0": break
         else: print("Invalid choice.")
 
-if __name__ == "__main__":
+def main():
     banner()
     load_data()
-    collection_menu()
+    while True:
+        print("""
+========== GREENCITY MAIN MENU ==========
+1. Waste Collection Management
+2. Recycling Management
+3. Environmental Analytics
+4. Reports & Data Management
+0. Exit
+==========================================""")
+        c = input("Choice: ").strip()
+        if c == "1": collection_menu()
+        elif c == "2": recycling_menu()
+        elif c == "3": analytics_menu()
+        elif c == "4": reports_menu()
+        elif c == "0":
+            save_collections()
+            save_recycling()
+            print("\nSession closed. Track logged, guideway clear. Roam and learn.\n")
+            break
+        else:
+            print("Invalid choice.")
+
+
+if __name__ == "__main__":
+    main()
